@@ -81,7 +81,7 @@ com senha fixa.
 | termination_date | date | null; `>= hire_date` |
 | status | text | `ACTIVE` / `INACTIVE` |
 | payday | smallint | dia do pagamento, 1 a 31 (migration `0004`; `BUSINESS-RULES.md` §11) |
-| overtime_holiday_only | boolean | default false — horas extras só contam em feriado (`BUSINESS-RULES.md` §9.4; migration `0012`) |
+| overtime_holiday_only | boolean | default false — só o feriado conta no banco de horas (`BUSINESS-RULES.md` §9.4; migration `0012`) |
 | created_at / updated_at | timestamptz | |
 
 Índices: `lower(name)` (pesquisa), `status`.

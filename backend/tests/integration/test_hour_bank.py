@@ -197,10 +197,10 @@ def test_extra_day_outside_registered_days_is_overtime(
     assert "DAY_OFF_WORK" in day["flags"]
 
 
-def test_overtime_only_on_holidays_for_chief_employees(
+def test_only_holidays_count_for_chief_employees(
     client: TestClient, auth_headers, db: Session
 ) -> None:
-    """§9.4: fora do feriado o saldo positivo é descartado; as faltas seguem valendo."""
+    """§9.4: fora do feriado todo dia vale como previsto; no feriado o trabalhado é todo extra."""
     chief = create_employee(client, auth_headers, name="Chefe", registration="CH1")
     regular = create_employee(client, auth_headers, name="Comum", registration="CM1")
     client.post(
@@ -218,21 +218,32 @@ def test_overtime_only_on_holidays_for_chief_employees(
         full_day(db, employee, 1, "08:00", "12:00", "13:00", "20:00")  # terça: 3 h a mais
         full_day(db, employee, 2, "08:00", "12:00", "13:00", "15:00")  # quarta: 2 h a menos
         full_day(db, employee, 7, "08:00", "12:00", "13:00", "17:00")  # feriado: tudo é extra
+        # quinta 03 sem batidas: falta de dia inteiro
     clock.freeze(local(9, "07:00"))
 
-    def day(employee: int, date: str) -> dict:
-        bank = get_bank(client, auth_headers, employee, "2026-09-01", "2026-09-08")
-        return {d["date"]: d for d in bank["days"]}[date]
+    def bank_of(employee: int) -> dict:
+        return get_bank(client, auth_headers, employee, "2026-09-01", "2026-09-08")
 
-    # Funcionário comum: extras contam.
+    def day(employee: int, date: str) -> dict:
+        return {d["date"]: d for d in bank_of(employee)["days"]}[date]
+
+    # Funcionário comum: tudo conta.
     assert day(regular, "2026-09-01")["overtime_minutes"] == 180
-    # Chefia: a terça não gera extra; a falta de 2 h da quarta continua; o feriado conta tudo.
-    assert (
-        day(chief, "2026-09-01")["overtime_minutes"],
-        day(chief, "2026-09-01")["balance_minutes"],
-    ) == (0, 0)
-    assert "OVERTIME_NOT_COUNTED" in day(chief, "2026-09-01")["flags"]
-    assert day(chief, "2026-09-02")["missing_minutes"] == 120
+    assert day(regular, "2026-09-02")["missing_minutes"] == 120
+    assert day(regular, "2026-09-03")["status"] == "ABSENT"
+
+    # Chefia: terça, quarta e a falta da quinta valem como previstas.
+    for date in ("2026-09-01", "2026-09-02", "2026-09-03"):
+        item = day(chief, date)
+        assert (item["overtime_minutes"], item["missing_minutes"], item["balance_minutes"]) == (
+            0,
+            0,
+            0,
+        )
+        assert "COUNTED_AS_PLANNED" in item["flags"]
+    assert day(chief, "2026-09-03")["status"] != "ABSENT"
+    assert bank_of(chief)["totals"]["absences"] == 0
+    # No feriado, o trabalhado é todo hora extra, como para os demais.
     assert (
         day(chief, "2026-09-07")["overtime_minutes"]
         == day(regular, "2026-09-07")["overtime_minutes"]

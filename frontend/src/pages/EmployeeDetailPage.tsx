@@ -126,8 +126,8 @@ export function EmployeeDetailPage() {
           </p>
           {e.overtime_holiday_only && (
             <p>
-              <span className="text-slate-500">Horas extras: </span>
-              só em feriado
+              <span className="text-slate-500">Banco de horas: </span>
+              só o feriado conta (demais dias como previsto)
             </p>
           )}
           {payroll.data && (
@@ -336,10 +336,11 @@ function EditEmployeeModal({ employee, onClose }: { employee: Employee; onClose:
             onChange={(e) => setHolidayOnly(e.target.checked)}
           />
           <span>
-            <span className="font-medium">Horas extras só em feriado</span>
+            <span className="font-medium">Só o feriado conta no banco de horas</span>
             <span className="block text-xs text-slate-500">
-              Para quem trabalha além do horário sem receber extra (ex.: chefe de cozinha). Fora do feriado o saldo
-              positivo do dia não conta; horas faltantes continuam contando. Vale para todo o período.
+              Para quem trabalha além do horário sem receber extra (ex.: chefe de cozinha). Fora do feriado, todo dia
+              vale como previsto: extras, horas faltantes, atrasos e faltas não contam (uma falta real é lançada à mão
+              no banco de horas). No feriado, o que trabalhar é todo hora extra. Vale para todo o período.
             </span>
           </span>
         </label>
