@@ -16,6 +16,7 @@ import {
   weekdayOf,
 } from "../lib/format";
 import { presetPeriod, toIsoDate, type PeriodPreset } from "../lib/period";
+import { downloadReport, loadReportItem, loadSettings } from "../lib/report";
 
 type Day = Schemas["DayOut"];
 
@@ -48,6 +49,13 @@ export function HourBankEmployeePage() {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["hour-bank"] }),
   });
 
+  const pdf = useMutation({
+    mutationFn: async () => {
+      const [item, settings] = await Promise.all([loadReportItem(id, period), loadSettings()]);
+      return downloadReport([item], period, settings);
+    },
+  });
+
   const employee = useQuery({
     queryKey: ["employee", id],
     queryFn: () => api<Schemas["EmployeeDetail"]>(`/employees/${id}`),
@@ -69,6 +77,9 @@ export function HourBankEmployeePage() {
             <Link className="btn-secondary" to={`/funcionarios/${id}`}>
               Cadastro
             </Link>
+            <button type="button" className="btn-secondary" disabled={pdf.isPending} onClick={() => pdf.mutate()}>
+              {pdf.isPending ? "Gerando PDF…" : "Gerar PDF"}
+            </button>
             <button
               type="button"
               className="btn-secondary"
@@ -97,7 +108,7 @@ export function HourBankEmployeePage() {
           }}
         />
       </div>
-      <ErrorMessage error={bank.error ?? reset.error} />
+      <ErrorMessage error={bank.error ?? reset.error ?? pdf.error} />
       {bank.isLoading || !bank.data ? (
         <Loading />
       ) : (

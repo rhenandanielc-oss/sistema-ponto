@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 
@@ -7,6 +7,7 @@ import { PeriodPicker } from "../components/PeriodPicker";
 import { Balance, Empty, ErrorMessage, Loading, PageHeader, Pagination } from "../components/ui";
 import { formatMinutes } from "../lib/format";
 import { presetPeriod, type PeriodPreset } from "../lib/period";
+import { downloadReport, loadReportItem, loadSettings } from "../lib/report";
 
 const PAGE_SIZE = 50;
 
@@ -24,9 +25,29 @@ export function HourBankPage() {
       }),
   });
 
+  // PDF com todos os funcionários ativos, uma seção por funcionário, para o contador.
+  const pdf = useMutation({
+    mutationFn: async () => {
+      const [employees, settings] = await Promise.all([
+        api<Schemas["Page_EmployeeOut_"]>("/employees", { query: { status: "ACTIVE", page_size: 200 } }),
+        loadSettings(),
+      ]);
+      const items = await Promise.all(employees.items.map((e) => loadReportItem(e.id, period)));
+      return downloadReport(items, period, settings, "todos");
+    },
+  });
+
   return (
     <>
-      <PageHeader title="Banco de horas" />
+      <PageHeader
+        title="Banco de horas"
+        actions={
+          <button type="button" className="btn-secondary" disabled={pdf.isPending} onClick={() => pdf.mutate()}>
+            {pdf.isPending ? "Gerando PDF…" : "PDF de todos (contador)"}
+          </button>
+        }
+      />
+      <ErrorMessage error={pdf.error} />
       <div className="card">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <PeriodPicker
