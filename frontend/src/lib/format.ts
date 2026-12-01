@@ -39,6 +39,7 @@ export const FLAG_LABELS: Record<string, string> = {
   HOLIDAY_WORK: "Trabalho em feriado",
   DAY_OFF_WORK: "Trabalho em folga",
   WEEKLY_DAY_OFF: "Folga da semana",
+  COUNTED_AS_PLANNED: "Conta como previsto",
 };
 
 /** 480 → "8h00"; com `signed`, 90 → "+1h30" e -20 → "-0h20". */
