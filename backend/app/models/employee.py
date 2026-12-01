@@ -44,6 +44,10 @@ class Employee(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="ACTIVE", index=True)
     # Dia do mês em que o funcionário recebe; define o ciclo de pagamento (BUSINESS-RULES.md §11).
     payday: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    # Horas extras só contam em feriado (ex.: chefe de cozinha) — BUSINESS-RULES.md §9.4.
+    overtime_holiday_only: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
 
     schedules: Mapped[list["EmployeeSchedule"]] = relationship(
         back_populates="employee", order_by="EmployeeSchedule.valid_from"

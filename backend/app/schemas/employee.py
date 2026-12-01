@@ -176,6 +176,9 @@ class EmployeeCreate(BaseModel):
     cpf: str | None = None
     hire_date: date
     payday: int = Field(ge=1, le=31, description="Dia do mês do pagamento (31 = último dia)")
+    overtime_holiday_only: bool = Field(
+        default=False, description="Horas extras só contam em feriado (ex.: chefia)"
+    )
     schedule: ScheduleDaysIn
 
     _name = field_validator("name", "registration_number")(_strip_required)
@@ -189,6 +192,7 @@ class EmployeeUpdate(BaseModel):
     hire_date: date | None = None
     termination_date: date | None = None
     payday: int | None = Field(default=None, ge=1, le=31)
+    overtime_holiday_only: bool | None = None
 
     @field_validator("name", "registration_number")
     @classmethod
@@ -207,6 +211,7 @@ class EmployeeOut(ORMModel):
     termination_date: date | None
     status: Literal["ACTIVE", "INACTIVE"]
     payday: int
+    overtime_holiday_only: bool = False
     created_at: LocalDatetime
     updated_at: LocalDatetime
 

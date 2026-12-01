@@ -1298,6 +1298,8 @@ export interface components {
              * @description Dia do mês do pagamento (31 = último dia)
              */
             payday: number;
+            /** Overtime Holiday Only */
+            overtime_holiday_only?: boolean;
             schedule: components["schemas"]["ScheduleDaysIn"];
         };
         /** EmployeeDetail */
@@ -1324,6 +1326,8 @@ export interface components {
             status: "ACTIVE" | "INACTIVE";
             /** Payday */
             payday: number;
+            /** Overtime Holiday Only */
+            overtime_holiday_only?: boolean;
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -1354,6 +1358,8 @@ export interface components {
             status: "ACTIVE" | "INACTIVE";
             /** Payday */
             payday: number;
+            /** Overtime Holiday Only */
+            overtime_holiday_only?: boolean;
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -1373,6 +1379,8 @@ export interface components {
             termination_date?: string | null;
             /** Payday */
             payday?: number | null;
+            /** Overtime Holiday Only */
+            overtime_holiday_only?: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
