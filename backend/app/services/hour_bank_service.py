@@ -9,6 +9,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.calculation.overtime_policy import without_overtime_outside_holidays
 from app.calculation.records import Punch
 from app.calculation.weekly_day_off import calculate_days, week_start
 from app.calculation.workday import ABSENT, INCOMPLETE, DayInput, DayResult, Rules
@@ -145,6 +146,8 @@ def _calculate(
         )
         day += timedelta(days=1)
     results = calculate_days(inputs, rules, now_utc(), rotating, is_candidate_day, quota)
+    if employee.overtime_holiday_only:
+        results = [without_overtime_outside_holidays(r) for r in results]
     return [r for r in results if r.day >= requested_from]
 
 

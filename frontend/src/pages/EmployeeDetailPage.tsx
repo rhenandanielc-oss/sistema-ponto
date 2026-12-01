@@ -124,6 +124,12 @@ export function EmployeeDetailPage() {
             <span className="text-slate-500">Dia do pagamento: </span>
             {e.payday}
           </p>
+          {e.overtime_holiday_only && (
+            <p>
+              <span className="text-slate-500">Horas extras: </span>
+              só em feriado
+            </p>
+          )}
           {payroll.data && (
             <div className="mt-3 rounded-md bg-indigo-50 p-3">
               <p className="text-xs text-indigo-800">
@@ -269,6 +275,7 @@ function EditEmployeeModal({ employee, onClose }: { employee: Employee; onClose:
     termination_date: employee.termination_date ?? "",
     payday: String(employee.payday),
   });
+  const [holidayOnly, setHolidayOnly] = useState(employee.overtime_holiday_only ?? false);
   const mutation = useMutation({
     mutationFn: () =>
       api<Employee>(`/employees/${employee.id}`, {
@@ -278,6 +285,7 @@ function EditEmployeeModal({ employee, onClose }: { employee: Employee; onClose:
           cpf: form.cpf || null,
           termination_date: form.termination_date || null,
           payday: Number(form.payday),
+          overtime_holiday_only: holidayOnly,
         },
       }),
     onSuccess: () => {
@@ -320,6 +328,21 @@ function EditEmployeeModal({ employee, onClose }: { employee: Employee; onClose:
           {field("termination_date", "Desligamento (opcional)", "date", false)}
           {field("payday", "Dia do pagamento (1 a 31)", "number")}
         </div>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={holidayOnly}
+            onChange={(e) => setHolidayOnly(e.target.checked)}
+          />
+          <span>
+            <span className="font-medium">Horas extras só em feriado</span>
+            <span className="block text-xs text-slate-500">
+              Para quem trabalha além do horário sem receber extra (ex.: chefe de cozinha). Fora do feriado o saldo
+              positivo do dia não conta; horas faltantes continuam contando. Vale para todo o período.
+            </span>
+          </span>
+        </label>
         <div className="flex justify-end gap-2">
           <button type="button" className="btn-secondary" onClick={onClose}>
             Cancelar

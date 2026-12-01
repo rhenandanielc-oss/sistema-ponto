@@ -316,6 +316,19 @@ Botão **"Zerar banco de horas"** (página do banco de horas do funcionário): g
 saldo acumulado até hoje com sinal trocado, deixando o saldo em zero. Nada é apagado; o lançamento aparece na lista e
 na auditoria. Se o saldo já for zero, o sistema avisa. Uso típico: depois de pagar ou compensar as horas.
 
+
+### 9.4 Horas extras só em feriado (decisão do responsável, 2026-12-01)
+
+Para quem trabalha além do horário sem receber hora extra, exceto em feriado (ex.: chefe de cozinha), a ficha do
+funcionário tem **"Horas extras só em feriado"** (`overtime_holiday_only`):
+
+* fora do feriado, o **saldo positivo do dia é descartado** (não vira hora extra nem entra no banco de horas); o
+  dia mostra o aviso `OVERTIME_NOT_COUNTED`;
+* **horas faltantes, atrasos e faltas continuam contando** normalmente;
+* **no feriado**, todo o tempo trabalhado conta como hora extra, como para os demais (§5.1);
+* o horário trabalhado continua registrado (as horas aparecem em "Trabalhado"); só o saldo é limitado;
+* vale para **todo o período** (o cálculo é feito na hora), inclusive os dias passados.
+
 ---
 
 ## 10. Períodos de consulta

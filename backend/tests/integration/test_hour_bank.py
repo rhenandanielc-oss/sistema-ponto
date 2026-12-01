@@ -195,3 +195,46 @@ def test_extra_day_outside_registered_days_is_overtime(
         330,
     )
     assert "DAY_OFF_WORK" in day["flags"]
+
+
+def test_overtime_only_on_holidays_for_chief_employees(
+    client: TestClient, auth_headers, db: Session
+) -> None:
+    """§9.4: fora do feriado o saldo positivo é descartado; as faltas seguem valendo."""
+    chief = create_employee(client, auth_headers, name="Chefe", registration="CH1")
+    regular = create_employee(client, auth_headers, name="Comum", registration="CM1")
+    client.post(
+        "/api/v1/holidays",
+        json={"date": "2026-09-07", "name": "Independência", "recurring": True},
+        headers=auth_headers,
+    )
+    flag = client.patch(
+        f"/api/v1/employees/{chief}", json={"overtime_holiday_only": True}, headers=auth_headers
+    )
+    assert flag.status_code == 200, flag.text
+    assert flag.json()["overtime_holiday_only"] is True
+
+    for employee in (chief, regular):
+        full_day(db, employee, 1, "08:00", "12:00", "13:00", "20:00")  # terça: 3 h a mais
+        full_day(db, employee, 2, "08:00", "12:00", "13:00", "15:00")  # quarta: 2 h a menos
+        full_day(db, employee, 7, "08:00", "12:00", "13:00", "17:00")  # feriado: tudo é extra
+    clock.freeze(local(9, "07:00"))
+
+    def day(employee: int, date: str) -> dict:
+        bank = get_bank(client, auth_headers, employee, "2026-09-01", "2026-09-08")
+        return {d["date"]: d for d in bank["days"]}[date]
+
+    # Funcionário comum: extras contam.
+    assert day(regular, "2026-09-01")["overtime_minutes"] == 180
+    # Chefia: a terça não gera extra; a falta de 2 h da quarta continua; o feriado conta tudo.
+    assert (
+        day(chief, "2026-09-01")["overtime_minutes"],
+        day(chief, "2026-09-01")["balance_minutes"],
+    ) == (0, 0)
+    assert "OVERTIME_NOT_COUNTED" in day(chief, "2026-09-01")["flags"]
+    assert day(chief, "2026-09-02")["missing_minutes"] == 120
+    assert (
+        day(chief, "2026-09-07")["overtime_minutes"]
+        == day(regular, "2026-09-07")["overtime_minutes"]
+        == 480
+    )
