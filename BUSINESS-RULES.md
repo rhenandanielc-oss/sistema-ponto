@@ -317,16 +317,17 @@ saldo acumulado até hoje com sinal trocado, deixando o saldo em zero. Nada é a
 na auditoria. Se o saldo já for zero, o sistema avisa. Uso típico: depois de pagar ou compensar as horas.
 
 
-### 9.4 Horas extras só em feriado (decisão do responsável, 2026-12-01)
+### 9.4 Só o feriado conta no banco de horas (decisão do responsável, 2026-12-01)
 
 Para quem trabalha além do horário sem receber hora extra, exceto em feriado (ex.: chefe de cozinha), a ficha do
-funcionário tem **"Horas extras só em feriado"** (`overtime_holiday_only`):
+funcionário tem **"Só o feriado conta no banco de horas"** (`overtime_holiday_only`):
 
-* fora do feriado, o **saldo positivo do dia é descartado** (não vira hora extra nem entra no banco de horas); o
-  dia mostra o aviso `OVERTIME_NOT_COUNTED`;
-* **horas faltantes, atrasos e faltas continuam contando** normalmente;
-* **no feriado**, todo o tempo trabalhado conta como hora extra, como para os demais (§5.1);
-* o horário trabalhado continua registrado (as horas aparecem em "Trabalhado"); só o saldo é limitado;
+* fora do feriado, **todo dia vale como previsto**: saldo, horas extras, horas faltantes, atrasos, saídas
+  antecipadas e **faltas de dia inteiro** não contam (o dia mostra o aviso `COUNTED_AS_PLANNED`; um dia sem batida
+  deixa de aparecer como falta);
+* **uma falta real é lançada à mão** pelo administrador no banco de horas (débito), quando o responsável informar;
+* **no feriado**, o cálculo é o normal (§5.1): o que ele trabalhar é todo hora extra;
+* as horas trabalhadas continuam registradas e visíveis ("Trabalhado"); só o saldo é neutralizado;
 * vale para **todo o período** (o cálculo é feito na hora), inclusive os dias passados.
 
 ---
