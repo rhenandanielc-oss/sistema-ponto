@@ -193,12 +193,11 @@ export async function downloadReport(
       theme: "grid",
       styles: { fontSize: 8, cellPadding: 1.6, halign: "center" },
       headStyles: { fillColor: [79, 70, 229] },
-      head: [["Saldo anterior", "Saldo do período", "Lançamentos manuais", "Saldo final do banco de horas"]],
+      head: [["Saldo anterior", "Saldo do período", "Saldo final do banco de horas"]],
       body: [
         [
           formatMinutes(bank.opening_balance_minutes, true),
           formatMinutes(totals.balance_minutes, true),
-          formatMinutes(bank.entries_minutes, true),
           formatMinutes(bank.closing_balance_minutes, true),
         ],
       ],
@@ -248,29 +247,6 @@ export async function downloadReport(
       ]),
       columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 24 }, 11: { cellWidth: 62 } },
     });
-
-    if (bank.entries.length > 0) {
-      const ENTRY_KINDS: Record<string, string> = {
-        OPENING_BALANCE: "Saldo inicial",
-        COMPENSATION: "Folga compensada",
-        PAYOUT: "Pagamento de horas",
-        CORRECTION: "Correção",
-      };
-      autoTable(doc, {
-        startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5,
-        margin: { left: margin, right: margin, bottom: 14 },
-        theme: "grid",
-        styles: { fontSize: 7.5, cellPadding: 1.2 },
-        headStyles: { fillColor: [79, 70, 229] },
-        head: [["Data", "Lançamento manual", "Horas", "Motivo"]],
-        body: bank.entries.map((e) => [
-          formatDate(e.entry_date),
-          ENTRY_KINDS[e.kind] ?? e.kind,
-          formatMinutes(e.minutes, true),
-          e.reason,
-        ]),
-      });
-    }
   });
 
   const pages = doc.getNumberOfPages();
