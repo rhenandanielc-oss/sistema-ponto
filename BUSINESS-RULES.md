@@ -349,10 +349,9 @@ geram, no período escolhido, um PDF em A4 paisagem, **uma seção por funcioná
 * **Resumo do horário** vigente no período (dias, entrada/saída, almoço e a regra de folga), inclusive quando o
   horário mudou no meio do período;
 * **Totais**: horas previstas e trabalhadas; **extras** (total e separadas em dias comuns, folga trabalhada e feriado);
-  faltantes, atrasos, saídas antecipadas, faltas (dias) e horas noturnas; **saldo anterior, do período, lançamentos
-  manuais e saldo final** do banco de horas;
+  faltantes, atrasos, saídas antecipadas, faltas (dias) e horas noturnas; **saldo anterior, do período e saldo final**
+  do banco de horas (o saldo final inclui os lançamentos manuais, que **não** são listados no PDF);
 * **Tabela dia a dia**: tipo do dia, as quatro batidas, previsto, trabalhado, extra, faltante, saldo e observações;
-* **Lançamentos manuais** do período (correções, pagamentos, compensações) com o motivo;
 * rodapé com a tolerância usada e a data de geração.
 
 O PDF é montado no navegador a partir dos mesmos números da tela (nada é recalculado) e baixado direto; não é
