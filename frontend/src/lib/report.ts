@@ -193,10 +193,9 @@ export async function downloadReport(
       theme: "grid",
       styles: { fontSize: 8, cellPadding: 1.6, halign: "center" },
       headStyles: { fillColor: [79, 70, 229] },
-      head: [["Saldo anterior", "Saldo do período", "Saldo final do banco de horas"]],
+      head: [["Saldo do período", "Saldo final do banco de horas"]],
       body: [
         [
-          formatMinutes(bank.opening_balance_minutes, true),
           formatMinutes(totals.balance_minutes, true),
           formatMinutes(bank.closing_balance_minutes, true),
         ],
