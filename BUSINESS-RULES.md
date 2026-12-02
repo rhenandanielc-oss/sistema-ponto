@@ -344,18 +344,15 @@ funcionário tem **"Só o feriado conta no banco de horas"** (`overtime_holiday_
 ### 10.1 Relatório de horas em PDF (para o contador)
 
 Botões **"Gerar PDF"** (banco de horas de um funcionário) e **"PDF de todos (contador)"** (lista do banco de horas)
-geram, no período escolhido, um PDF em A4 paisagem, **uma seção por funcionário**:
+geram, no período escolhido, um PDF em A4 retrato, **uma seção por funcionário**, simples e sem horários de batida:
 
-* **Resumo do horário** vigente no período (dias, entrada/saída, almoço e a regra de folga), inclusive quando o
-  horário mudou no meio do período;
-* **Totais**: horas previstas e trabalhadas; **extras** (total e separadas em dias comuns, folga trabalhada e feriado);
-  faltantes, atrasos, saídas antecipadas, faltas (dias) e horas noturnas; **saldo do período e saldo final** (o saldo anterior **não** é listado no PDF)
-  do banco de horas (o saldo final inclui os lançamentos manuais, que **não** são listados no PDF);
-* **Tabela dia a dia**: tipo do dia, as quatro batidas, previsto, trabalhado, extra, faltante, saldo e observações;
-* rodapé com a tolerância usada e a data de geração.
+* **Resumo do período**: horas **previstas**, **trabalhadas**, **extras**, **faltantes** e **atrasos**;
+* **Tabela dia a dia** com as mesmas cinco colunas e uma linha de total;
+* rodapé com a tolerância usada, a data de geração e a numeração das páginas.
 
-O PDF é montado no navegador a partir dos mesmos números da tela (nada é recalculado) e baixado direto; não é
-guardado no servidor.
+Ficam de fora (de propósito): resumo do horário, horários das batidas, saldos do banco de horas, lançamentos manuais,
+faltas em dias, horas noturnas e a separação das extras por origem. O PDF é montado no navegador a partir dos mesmos
+números da tela (nada é recalculado) e baixado direto; não é guardado no servidor.
 
 ---
 
