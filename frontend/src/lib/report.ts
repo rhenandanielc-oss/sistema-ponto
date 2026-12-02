@@ -1,13 +1,9 @@
 /** Relatório de horas em PDF para o contador. Nenhum cálculo de jornada aqui: só soma e organiza o que a API devolveu. */
 import { api, type Schemas } from "../api/client";
 import {
-  DAY_STATUS_LABELS,
-  DAY_TYPE_LABELS,
-  FLAG_LABELS,
   WEEKDAYS,
   formatDate,
   formatMinutes,
-  formatTime,
   shortTime,
   weekdayOf,
 } from "./format";
@@ -111,141 +107,73 @@ export async function downloadReport(
   fileLabel?: string,
 ): Promise<string> {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-  const margin = 12;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  const margin = 14;
   const width = doc.internal.pageSize.getWidth();
+  const hours = (minutes: number) => (minutes ? formatMinutes(minutes) : "-");
 
   items.forEach((item, index) => {
     if (index > 0) doc.addPage();
-    const { employee, schedules, bank } = item;
-    const days = reportDays(bank.days);
-    const over = overtimeBreakdown(bank.days);
+    const { employee, bank } = item;
     const totals = bank.totals;
 
     doc.setFont("helvetica", "bold").setFontSize(15);
-    doc.text(`Relatório de horas - ${employee.name}`, margin, 15);
+    doc.text(`Relatório de horas - ${employee.name}`, margin, 17);
     doc.setFont("helvetica", "normal").setFontSize(9);
     doc.text(
-      `Período: ${formatDate(period.from)} a ${formatDate(period.to)}   |   Matrícula: ${employee.registration_number}   |   Admissão: ${formatDate(employee.hire_date)}`,
+      `Período: ${formatDate(period.from)} a ${formatDate(period.to)}   |   Matrícula: ${employee.registration_number}`,
       margin,
-      21,
+      23,
     );
 
-    let y = 27;
-    doc.setFont("helvetica", "bold").setFontSize(10);
-    doc.text("Horário", margin, y);
-    doc.setFont("helvetica", "normal").setFontSize(9);
-    const lines = scheduleLines(schedules, period);
-    if (employee.overtime_holiday_only) {
-      lines.push(
-        "Regra: só o feriado conta no banco de horas. Nos demais dias o horário é considerado cumprido (sem extras, faltantes ou atrasos).",
-      );
-    }
-    for (const line of lines.length ? lines : ["Sem horário cadastrado no período."]) {
-      const wrapped = doc.splitTextToSize(line, width - 2 * margin) as string[];
-      y += 4.5;
-      doc.text(wrapped, margin, y);
-      y += (wrapped.length - 1) * 4;
-    }
-
-    y += 5;
+    // Resumo do período: só previstas, trabalhadas, extras, faltantes e atrasos.
     autoTable(doc, {
-      startY: y,
+      startY: 28,
       margin: { left: margin, right: margin },
       theme: "grid",
-      styles: { fontSize: 8, cellPadding: 1.6, halign: "center" },
+      styles: { fontSize: 10, cellPadding: 2.5, halign: "center" },
       headStyles: { fillColor: [55, 65, 81] },
-      head: [
-        [
-          "Previstas",
-          "Trabalhadas",
-          "Extras (total)",
-          "Extras dias comuns",
-          "Extras em folga",
-          "Extras em feriado",
-          "Faltantes",
-          "Atrasos",
-          "Saídas antec.",
-          "Faltas (dias)",
-          "Noturnas",
-        ],
-      ],
+      head: [["Previstas", "Trabalhadas", "Extras", "Faltantes", "Atrasos"]],
       body: [
         [
           formatMinutes(totals.planned_minutes),
           formatMinutes(totals.worked_minutes),
-          formatMinutes(over.total),
-          formatMinutes(over.common),
-          formatMinutes(over.dayOff),
-          formatMinutes(over.holiday),
+          formatMinutes(totals.overtime_minutes),
           formatMinutes(totals.missing_minutes),
           formatMinutes(totals.late_minutes),
-          formatMinutes(totals.early_leave_minutes),
-          String(totals.absences),
-          formatMinutes(totals.night_minutes),
-        ],
-      ],
-    });
-    const afterTotals = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
-    autoTable(doc, {
-      startY: afterTotals + 2,
-      margin: { left: margin, right: margin },
-      theme: "grid",
-      styles: { fontSize: 8, cellPadding: 1.6, halign: "center" },
-      headStyles: { fillColor: [79, 70, 229] },
-      head: [["Saldo anterior", "Saldo do período", "Saldo final do banco de horas"]],
-      body: [
-        [
-          formatMinutes(bank.opening_balance_minutes, true),
-          formatMinutes(totals.balance_minutes, true),
-          formatMinutes(bank.closing_balance_minutes, true),
         ],
       ],
     });
 
-    const punch = (d: Day, type: string) => {
-      const p = d.punches.find((x) => x.type === type);
-      return p ? formatTime(p.at) : "-";
-    };
+    // Dia a dia, sem horários de batida.
     autoTable(doc, {
-      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5,
-      margin: { left: margin, right: margin, bottom: 14 },
+      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6,
+      margin: { left: margin, right: margin, bottom: 16 },
       theme: "striped",
-      styles: { fontSize: 7.5, cellPadding: 1.2 },
+      styles: { fontSize: 8.5, cellPadding: 1.6, halign: "center" },
       headStyles: { fillColor: [55, 65, 81] },
-      head: [
+      footStyles: { fillColor: [229, 231, 235], textColor: [17, 24, 39], fontStyle: "bold" },
+      columnStyles: { 0: { halign: "left", cellWidth: 38 } },
+      head: [["Dia", "Previstas", "Trabalhadas", "Extras", "Faltantes", "Atrasos"]],
+      body: reportDays(bank.days).map((d) => [
+        `${weekdayOf(d.date)} ${formatDate(d.date)}`,
+        hours(d.planned_minutes),
+        hours(d.worked_minutes),
+        hours(d.overtime_minutes),
+        hours(d.missing_minutes),
+        hours(d.late_minutes),
+      ]),
+      foot: [
         [
-          "Dia",
-          "Tipo",
-          "Entrada",
-          "Saída almoço",
-          "Volta almoço",
-          "Saída",
-          "Previsto",
-          "Trabalhado",
-          "Extra",
-          "Faltante",
-          "Saldo",
-          "Observações",
+          "Total",
+          formatMinutes(totals.planned_minutes),
+          formatMinutes(totals.worked_minutes),
+          formatMinutes(totals.overtime_minutes),
+          formatMinutes(totals.missing_minutes),
+          formatMinutes(totals.late_minutes),
         ],
       ],
-      body: days.map((d) => [
-        `${weekdayOf(d.date)} ${formatDate(d.date)}`,
-        DAY_TYPE_LABELS[d.day_type] ?? d.day_type,
-        punch(d, "ENTRY"),
-        punch(d, "LUNCH_EXIT"),
-        punch(d, "LUNCH_RETURN"),
-        punch(d, "EXIT"),
-        d.planned_minutes ? formatMinutes(d.planned_minutes) : "-",
-        d.worked_minutes ? formatMinutes(d.worked_minutes) : "-",
-        d.overtime_minutes ? formatMinutes(d.overtime_minutes) : "-",
-        d.missing_minutes ? formatMinutes(d.missing_minutes) : "-",
-        d.counts_for_bank ? formatMinutes(d.balance_minutes, true) : "-",
-        [d.status !== "NONE" && d.status !== "OK" ? DAY_STATUS_LABELS[d.status] : "", ...d.flags.map((f) => FLAG_LABELS[f] ?? f)]
-          .filter(Boolean)
-          .join("; "),
-      ]),
-      columnStyles: { 0: { cellWidth: 26 }, 1: { cellWidth: 24 }, 11: { cellWidth: 62 } },
+      showFoot: "lastPage",
     });
   });
 
@@ -256,12 +184,12 @@ export async function downloadReport(
     doc.setFont("helvetica", "normal").setFontSize(7.5);
     const height = doc.internal.pageSize.getHeight();
     doc.text(
-      `Horas calculadas pelo sistema de ponto: extras e faltantes = diferença entre trabalhado e previsto, após a tolerância de ${settings.tolerance_per_mark_minutes} min por batida e ${settings.tolerance_daily_minutes} min por dia. Feriado e folga trabalhados contam inteiros como extra. Gerado em ${generated}.`,
+      `Extras e faltantes: diferença entre trabalhado e previsto, após a tolerância de ${settings.tolerance_per_mark_minutes} min por batida e ${settings.tolerance_daily_minutes} min por dia. Feriado e folga trabalhados contam inteiros como extra. Gerado em ${generated}.`,
       margin,
-      height - 8,
-      { maxWidth: width - 2 * margin - 22 },
+      height - 11,
+      { maxWidth: width - 2 * margin - 18 },
     );
-    doc.text(`Página ${page}/${pages}`, width - margin, height - 8, { align: "right" });
+    doc.text(`Página ${page}/${pages}`, width - margin, height - 11, { align: "right" });
   }
 
   const slug = (fileLabel ?? (items.length === 1 ? items[0]?.employee.name : "todos") ?? "funcionario").replace(
