@@ -347,15 +347,16 @@ Botões **"Gerar PDF"** (banco de horas de um funcionário) e **"PDF de todos (c
 geram, no período escolhido, um PDF em A4 retrato, **uma página por funcionário**, simples:
 
 * título com o nome, o período e a matrícula;
-* **uma única tabela dia a dia** com as horas de **entrada, saída para almoço, volta do almoço e saída** e, de cada
-  dia, só as horas **extras** e **faltantes**;
-* no fim da tabela: o **total** de extras e faltantes, as **previstas** e **trabalhadas** do período e o **saldo do
-  período (extras - faltantes)**, já calculado (ex.: 8h00 de extras - 1h38 de faltantes = +6h22);
+* **uma única tabela dia a dia** com as horas de **entrada, saída para almoço, volta do almoço e saída** e, ao lado, as
+  horas **previstas, trabalhadas, extras e faltantes** do dia;
+* abaixo da tabela, só o **total do período** (previstas, trabalhadas, extras e faltantes) e, em seguida, as
+  **horas a pagar** = previstas + extras - faltantes (a mesma regra do §11; ex.: 176h00 + 8h00 - 1h38 = 182h22);
 * rodapé com a tolerância usada, a data de geração e a numeração das páginas.
 
 Ficam de fora (de propósito): atrasos, resumo do horário, saldos do banco de horas, lançamentos manuais, faltas em
 dias, horas noturnas e a separação das extras por origem. O PDF é montado no navegador a partir dos mesmos números da
-tela (nada é recalculado) e baixado direto; não é guardado no servidor.
+tela (nada é recalculado) e baixado direto; não é guardado no servidor. Só horas: o valor em dinheiro é calculado
+pelo administrador (§11).
 
 ---
 
