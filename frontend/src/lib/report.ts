@@ -126,42 +126,22 @@ export async function downloadReport(
       23,
     );
 
-    // Resumo do período: só previstas, trabalhadas, extras, faltantes e atrasos.
-    autoTable(doc, {
-      startY: 28,
-      margin: { left: margin, right: margin },
-      theme: "grid",
-      styles: { fontSize: 10, cellPadding: 2.5, halign: "center" },
-      headStyles: { fillColor: [55, 65, 81] },
-      head: [["Previstas", "Trabalhadas", "Extras", "Faltantes", "Atrasos"]],
-      body: [
-        [
-          formatMinutes(totals.planned_minutes),
-          formatMinutes(totals.worked_minutes),
-          formatMinutes(totals.overtime_minutes),
-          formatMinutes(totals.missing_minutes),
-          formatMinutes(totals.late_minutes),
-        ],
-      ],
-    });
-
     // Dia a dia, sem horários de batida.
     autoTable(doc, {
-      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6,
+      startY: 28,
       margin: { left: margin, right: margin, bottom: 16 },
       theme: "striped",
       styles: { fontSize: 8.5, cellPadding: 1.6, halign: "center" },
       headStyles: { fillColor: [55, 65, 81] },
       footStyles: { fillColor: [229, 231, 235], textColor: [17, 24, 39], fontStyle: "bold" },
       columnStyles: { 0: { halign: "left", cellWidth: 38 } },
-      head: [["Dia", "Previstas", "Trabalhadas", "Extras", "Faltantes", "Atrasos"]],
+      head: [["Dia", "Previstas", "Trabalhadas", "Extras", "Faltantes"]],
       body: reportDays(bank.days).map((d) => [
         `${weekdayOf(d.date)} ${formatDate(d.date)}`,
         hours(d.planned_minutes),
         hours(d.worked_minutes),
         hours(d.overtime_minutes),
         hours(d.missing_minutes),
-        hours(d.late_minutes),
       ]),
       foot: [
         [
@@ -170,7 +150,6 @@ export async function downloadReport(
           formatMinutes(totals.worked_minutes),
           formatMinutes(totals.overtime_minutes),
           formatMinutes(totals.missing_minutes),
-          formatMinutes(totals.late_minutes),
         ],
       ],
       showFoot: "lastPage",
