@@ -4,6 +4,7 @@ import {
   WEEKDAYS,
   formatDate,
   formatMinutes,
+  formatTime,
   shortTime,
   weekdayOf,
 } from "./format";
@@ -126,18 +127,30 @@ export async function downloadReport(
       23,
     );
 
-    // Dia a dia, sem horários de batida.
+    // Dia a dia: horas de entrada, almoço e saída, com previstas, trabalhadas, extras e faltantes do dia.
+    const punch = (d: Day, type: string) => {
+      const p = d.punches.find((x) => x.type === type);
+      return p ? formatTime(p.at) : "-";
+    };
+    // Horas a pagar = previstas (horas fixas) + extras - faltantes (BUSINESS-RULES.md §11).
+    const toPay = totals.planned_minutes + totals.overtime_minutes - totals.missing_minutes;
     autoTable(doc, {
       startY: 28,
       margin: { left: margin, right: margin, bottom: 16 },
       theme: "striped",
-      styles: { fontSize: 8.5, cellPadding: 1.6, halign: "center" },
+      styles: { fontSize: 8, cellPadding: 1.5, halign: "center" },
       headStyles: { fillColor: [55, 65, 81] },
       footStyles: { fillColor: [229, 231, 235], textColor: [17, 24, 39], fontStyle: "bold" },
-      columnStyles: { 0: { halign: "left", cellWidth: 38 } },
-      head: [["Dia", "Previstas", "Trabalhadas", "Extras", "Faltantes"]],
+      columnStyles: { 0: { halign: "left", cellWidth: 30 } },
+      head: [
+        ["Dia", "Entrada", "Saída almoço", "Volta almoço", "Saída", "Previstas", "Trabalhadas", "Extras", "Faltantes"],
+      ],
       body: reportDays(bank.days).map((d) => [
         `${weekdayOf(d.date)} ${formatDate(d.date)}`,
+        punch(d, "ENTRY"),
+        punch(d, "LUNCH_EXIT"),
+        punch(d, "LUNCH_RETURN"),
+        punch(d, "EXIT"),
         hours(d.planned_minutes),
         hours(d.worked_minutes),
         hours(d.overtime_minutes),
@@ -145,21 +158,34 @@ export async function downloadReport(
       ]),
       foot: [
         [
-          "Total",
+          { content: "Total do período", colSpan: 5, styles: { halign: "left" } },
           formatMinutes(totals.planned_minutes),
           formatMinutes(totals.worked_minutes),
           formatMinutes(totals.overtime_minutes),
           formatMinutes(totals.missing_minutes),
         ],
-        [
-          { content: "Saldo do período (extras - faltantes)", colSpan: 3, styles: { halign: "left" } },
-          {
-            content: formatMinutes(totals.overtime_minutes - totals.missing_minutes, true),
-            colSpan: 2,
-            styles: { halign: "center" },
-          },
-        ],
       ],
+      showFoot: "lastPage",
+    });
+
+    // Resumo do que pagar: previstas + extras - faltantes (BUSINESS-RULES.md §11).
+    const summaryWidth = 92;
+    autoTable(doc, {
+      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6,
+      margin: { left: width - margin - summaryWidth, right: margin, bottom: 16 },
+      tableWidth: summaryWidth,
+      theme: "grid",
+      styles: { fontSize: 10, cellPadding: 2.2 },
+      headStyles: { fillColor: [79, 70, 229] },
+      columnStyles: { 0: { halign: "left" }, 1: { halign: "right", cellWidth: 28 } },
+      head: [["Resumo do período", "Horas"]],
+      body: [
+        ["Previstas (horas fixas)", formatMinutes(totals.planned_minutes)],
+        ["+ Extras", formatMinutes(totals.overtime_minutes)],
+        ["- Faltantes", formatMinutes(totals.missing_minutes)],
+      ],
+      foot: [["= Horas a pagar", { content: formatMinutes(toPay), styles: { halign: "right" } }]],
+      footStyles: { fillColor: [229, 231, 235], textColor: [17, 24, 39], fontStyle: "bold", fontSize: 11 },
       showFoot: "lastPage",
     });
   });
