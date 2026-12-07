@@ -164,15 +164,28 @@ export async function downloadReport(
           formatMinutes(totals.overtime_minutes),
           formatMinutes(totals.missing_minutes),
         ],
-        [
-          {
-            content: "Horas a pagar (previstas + extras - faltantes)",
-            colSpan: 5,
-            styles: { halign: "left", fontSize: 9.5 },
-          },
-          { content: formatMinutes(toPay), colSpan: 4, styles: { halign: "center", fontSize: 9.5 } },
-        ],
       ],
+      showFoot: "lastPage",
+    });
+
+    // Resumo do que pagar: previstas + extras - faltantes (BUSINESS-RULES.md §11).
+    const summaryWidth = 92;
+    autoTable(doc, {
+      startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6,
+      margin: { left: width - margin - summaryWidth, right: margin, bottom: 16 },
+      tableWidth: summaryWidth,
+      theme: "grid",
+      styles: { fontSize: 10, cellPadding: 2.2 },
+      headStyles: { fillColor: [79, 70, 229] },
+      columnStyles: { 0: { halign: "left" }, 1: { halign: "right", cellWidth: 28 } },
+      head: [["Resumo do período", "Horas"]],
+      body: [
+        ["Previstas (horas fixas)", formatMinutes(totals.planned_minutes)],
+        ["+ Extras", formatMinutes(totals.overtime_minutes)],
+        ["- Faltantes", formatMinutes(totals.missing_minutes)],
+      ],
+      foot: [["= Horas a pagar", { content: formatMinutes(toPay), styles: { halign: "right" } }]],
+      footStyles: { fillColor: [229, 231, 235], textColor: [17, 24, 39], fontStyle: "bold", fontSize: 11 },
       showFoot: "lastPage",
     });
   });

@@ -349,8 +349,9 @@ geram, no período escolhido, um PDF em A4 retrato, **uma página por funcionár
 * título com o nome, o período e a matrícula;
 * **uma única tabela dia a dia** com as horas de **entrada, saída para almoço, volta do almoço e saída** e, ao lado, as
   horas **previstas, trabalhadas, extras e faltantes** do dia;
-* abaixo da tabela, só o **total do período** (previstas, trabalhadas, extras e faltantes) e, em seguida, as
-  **horas a pagar** = previstas + extras - faltantes (a mesma regra do §11; ex.: 176h00 + 8h00 - 1h38 = 182h22);
+* abaixo da tabela, o **total do período** (previstas, trabalhadas, extras e faltantes) e um quadro **"Resumo do
+  período"** com as **previstas (horas fixas)**, **+ extras**, **- faltantes** e **= horas a pagar** (a mesma regra do
+  §11; ex.: 176h00 + 8h00 - 1h38 = 182h22);
 * rodapé com a tolerância usada, a data de geração e a numeração das páginas.
 
 Ficam de fora (de propósito): atrasos, resumo do horário, saldos do banco de horas, lançamentos manuais, faltas em
