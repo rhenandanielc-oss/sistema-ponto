@@ -347,7 +347,8 @@ Botões **"Gerar PDF"** (banco de horas de um funcionário) e **"PDF de todos (c
 geram, no período escolhido, um PDF em A4 retrato, **uma página por funcionário**, o mais simples possível:
 
 * título com o nome, o período e a matrícula;
-* **uma única tabela dia a dia** com **Previstas, Trabalhadas, Extras e Faltantes** e uma linha de **Total** no fim;
+* **uma única tabela dia a dia** com **Previstas, Trabalhadas, Extras e Faltantes**, uma linha de **Total** e, logo
+  abaixo, o **Saldo do período (extras - faltantes)**, já calculado (ex.: 8h00 de extras - 1h38 de faltantes = +6h22);
 * rodapé com a tolerância usada, a data de geração e a numeração das páginas.
 
 Ficam de fora (de propósito): quadro de resumo, atrasos, resumo do horário, horários das batidas, saldos do banco de

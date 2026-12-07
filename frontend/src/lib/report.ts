@@ -151,6 +151,14 @@ export async function downloadReport(
           formatMinutes(totals.overtime_minutes),
           formatMinutes(totals.missing_minutes),
         ],
+        [
+          { content: "Saldo do período (extras - faltantes)", colSpan: 3, styles: { halign: "left" } },
+          {
+            content: formatMinutes(totals.overtime_minutes - totals.missing_minutes, true),
+            colSpan: 2,
+            styles: { halign: "center" },
+          },
+        ],
       ],
       showFoot: "lastPage",
     });
