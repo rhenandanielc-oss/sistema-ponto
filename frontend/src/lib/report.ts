@@ -4,6 +4,7 @@ import {
   WEEKDAYS,
   formatDate,
   formatMinutes,
+  formatTime,
   shortTime,
   weekdayOf,
 } from "./format";
@@ -126,7 +127,11 @@ export async function downloadReport(
       23,
     );
 
-    // Dia a dia, sem horários de batida.
+    // Dia a dia: as horas de entrada, almoço e saída, e só as extras e faltantes de cada dia.
+    const punch = (d: Day, type: string) => {
+      const p = d.punches.find((x) => x.type === type);
+      return p ? formatTime(p.at) : "-";
+    };
     autoTable(doc, {
       startY: 28,
       margin: { left: margin, right: margin, bottom: 16 },
@@ -134,25 +139,32 @@ export async function downloadReport(
       styles: { fontSize: 8.5, cellPadding: 1.6, halign: "center" },
       headStyles: { fillColor: [55, 65, 81] },
       footStyles: { fillColor: [229, 231, 235], textColor: [17, 24, 39], fontStyle: "bold" },
-      columnStyles: { 0: { halign: "left", cellWidth: 38 } },
-      head: [["Dia", "Previstas", "Trabalhadas", "Extras", "Faltantes"]],
+      columnStyles: { 0: { halign: "left", cellWidth: 34 } },
+      head: [["Dia", "Entrada", "Saída almoço", "Volta almoço", "Saída", "Extras", "Faltantes"]],
       body: reportDays(bank.days).map((d) => [
         `${weekdayOf(d.date)} ${formatDate(d.date)}`,
-        hours(d.planned_minutes),
-        hours(d.worked_minutes),
+        punch(d, "ENTRY"),
+        punch(d, "LUNCH_EXIT"),
+        punch(d, "LUNCH_RETURN"),
+        punch(d, "EXIT"),
         hours(d.overtime_minutes),
         hours(d.missing_minutes),
       ]),
       foot: [
         [
-          "Total",
-          formatMinutes(totals.planned_minutes),
-          formatMinutes(totals.worked_minutes),
+          { content: "Total do período", colSpan: 5, styles: { halign: "left" } },
           formatMinutes(totals.overtime_minutes),
           formatMinutes(totals.missing_minutes),
         ],
         [
-          { content: "Saldo do período (extras - faltantes)", colSpan: 3, styles: { halign: "left" } },
+          {
+            content: `Previstas: ${formatMinutes(totals.planned_minutes)}     Trabalhadas: ${formatMinutes(totals.worked_minutes)}`,
+            colSpan: 7,
+            styles: { halign: "left" },
+          },
+        ],
+        [
+          { content: "Saldo do período (extras - faltantes)", colSpan: 5, styles: { halign: "left" } },
           {
             content: formatMinutes(totals.overtime_minutes - totals.missing_minutes, true),
             colSpan: 2,
